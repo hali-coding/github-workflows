@@ -1,0 +1,17 @@
+name: Checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Also tests the workflow itself, as the pull request changes it.
+  workflows:
+    name: Workflows
+    uses: ./.github/workflows/actionlint.yml
