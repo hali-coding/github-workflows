@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/hali-coding/github-workflows/compare/v1.1.0...v1.2.0) (2026-12-26)
+
+
+### Features
+
+* add a reusable workflow for release-please ([#5](https://github.com/hali-coding/github-workflows/issues/5)) ([44482ca](https://github.com/hali-coding/github-workflows/commit/44482caef9f2afa42b31d6c79cfdc8bb6ab6f180))
+
 ## [1.1.0](https://github.com/hali-coding/github-workflows/compare/v1.0.0...v1.1.0) (2026-12-26)
 
 
