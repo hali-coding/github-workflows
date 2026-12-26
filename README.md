@@ -1,2 +1,31 @@
 # github-workflows
-Reusable GitHub Actions workflows for my repos
+
+Reusable GitHub Actions workflows for the `hali-coding` repos. A repo calls one from a job in its own workflow:
+
+```yaml
+jobs:
+  workflows:
+    name: Workflows
+    uses: hali-coding/github-workflows/.github/workflows/actionlint.yml@<sha> # v1.0.0
+```
+
+- **Pin the full commit SHA** of a [release](https://github.com/hali-coding/github-workflows/releases), with its version in the comment. This prints the SHA: `gh api repos/hali-coding/github-workflows/commits/v1.0.0 --jq .sha`
+- **Triggers, path filters, `concurrency` and `permissions`** belong in the calling repo. A called workflow cannot get more permissions than its caller gives it.
+- **Pass secrets by name**, not with `secrets: inherit`.
+- **The check on a pull request** is named after both jobs, such as `Workflows / Workflow lint`. Use that name in `required_checks` in [github-config](https://github.com/hali-coding/github-config).
+
+## Workflows
+
+### `actionlint.yml`
+
+Checks the repo's workflows with [actionlint](https://github.com/rhysd/actionlint), and the scripts in them with [ShellCheck](https://www.shellcheck.net). It installs both with [mise](https://mise.jdx.dev), at versions pinned here, and ignores the repo's own `mise.toml`.
+
+Needs `contents: read`.
+
+| Input | Default | |
+|---|---|---|
+| `shellcheck-opts` | none | Extra ShellCheck options, such as `--severity=warning --exclude=SC2087` |
+
+## Changing a workflow
+
+Open a pull request with a [Conventional Commits](https://www.conventionalcommits.org) title. After merging, release-please opens a release pull request, and merging that one creates the release. Removing or renaming an input, secret or job breaks callers, so mark it as a breaking change (`feat!:`).

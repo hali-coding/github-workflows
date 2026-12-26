@@ -1,0 +1,30 @@
+name: Release
+
+# Keeps a release pull request open. Merging it creates the tag and the release
+# that other repos pin their calls to.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release # never cancelled: a run may already have created the tag
+
+jobs:
+  release-please:
+    name: Release PR / tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag and the release
+      pull-requests: write # open and update the release pull request
+      issues: write # create the labels for it
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          # Checks do not run on a pull request opened with the workflow's own
+          # token. It is only the fallback, for when the secret is not set.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

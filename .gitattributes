@@ -1,0 +1,2 @@
+# Scripts and workflows break or show changes with CRLF line endings.
+* text=auto eol=lf

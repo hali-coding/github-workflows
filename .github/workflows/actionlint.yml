@@ -1,0 +1,33 @@
+name: Workflow lint
+
+# Reusable: checks the workflows of the repo that calls it. See README.md.
+on:
+  workflow_call:
+    inputs:
+      shellcheck-opts:
+        description: Extra ShellCheck options for the scripts in the workflows, such as --exclude=SC2087
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          install: false # only the two tools below, not the ones the repo uses
+          env: false
+      - name: Run actionlint
+        env:
+          # The repo's own mise.toml has no say here.
+          MISE_IGNORED_CONFIG_PATHS: ${{ github.workspace }}
+          SHELLCHECK_OPTS: ${{ inputs.shellcheck-opts }}
+        run: mise exec actionlint@1.7.12 shellcheck@0.12.0 -- actionlint
