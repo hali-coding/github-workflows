@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/hali-coding/github-workflows/compare/v1.0.0...v1.1.0) (2026-12-26)
+
+
+### Features
+
+* add a reusable workflow for Vite projects ([#3](https://github.com/hali-coding/github-workflows/issues/3)) ([6b77b9f](https://github.com/hali-coding/github-workflows/commit/6b77b9f7420186fbd12f55e7ed300e237803ed83))
+
 ## 1.0.0 (2026-12-26)
 
 
