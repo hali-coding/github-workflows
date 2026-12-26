@@ -26,6 +26,26 @@ Needs `contents: read`.
 |---|---|---|
 | `shellcheck-opts` | none | Extra ShellCheck options, such as `--severity=warning --exclude=SC2087` |
 
+### `vite.yml`
+
+Checks and builds a Vite project. It installs the tools in the repo's `mise.toml`, caches the npm or pnpm downloads, and runs one mise task, so the same command works on your own machine. A minimal `mise.toml`:
+
+```toml
+[tools]
+node = "26"
+
+[tasks.ci]
+description = "Install the packages, build and test"
+run = ["npm ci", "npm run build", "npm test"]
+```
+
+Needs `contents: read`. The check is named `<your job> / Build and test`.
+
+| Input | Default | |
+|---|---|---|
+| `task` | `ci` | The mise task to run. It also installs the packages |
+| `artifact-path` | none | Folder to upload as the artifact `dist`, kept for 7 days |
+
 ## Changing a workflow
 
 Open a pull request with a [Conventional Commits](https://www.conventionalcommits.org) title. After merging, release-please opens a release pull request, and merging that one creates the release. Removing or renaming an input, secret or job breaks callers, so mark it as a breaking change (`feat!:`).

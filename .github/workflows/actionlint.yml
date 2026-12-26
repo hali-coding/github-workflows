@@ -25,6 +25,7 @@ jobs:
         with:
           install: false # only the two tools below, not the ones the repo uses
           env: false
+          cache: false # it would fetch the repo's own tools, which are not used here
       - name: Run actionlint
         env:
           # The repo's own mise.toml has no say here.
