@@ -1,0 +1,61 @@
+name: Terraform plan
+
+# Reusable: plans a pull request, saves the plan for terraform-apply.yml and
+# shows it on the pull request. The commands are the repo's own mise tasks. See
+# README.md.
+on:
+  workflow_call:
+    secrets:
+      # Not marked as required, because Dependabot's pull requests have none.
+      AWS_ACCESS_KEY_ID:
+        description: Key for the S3 bucket with the state and the saved plans
+      AWS_SECRET_ACCESS_KEY:
+        description: Secret for that key
+      GH_TOKEN:
+        description: GitHub token for the Terraform providers. Only the plan itself gets it
+
+permissions: {}
+
+jobs:
+  plan:
+    name: Terraform plan
+    # Dependabot gets no secrets. This has to be here and not on the calling
+    # job: then GitHub reports this check as skipped, which counts as passed.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # for the comment with the plan
+    env:
+      # For the comment, and for a mise.toml that runs gh auth token.
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Checks out the result of merging the pull request, not the branch itself.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          env: false # do not export tokens from mise.toml to later steps
+      - run: mise run init
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - run: mise run plan
+        env:
+          # The workflow's own token only covers the calling repo.
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - run: mise run save-plan
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      # Also after a failure, so that an older plan does not look current.
+      - run: mise run report-plan
+        if: ${{ !cancelled() }}
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          JOB_STATUS: ${{ job.status }}

@@ -86,6 +86,30 @@ Needs `contents: write` and `pull-requests: write`.
 | `tag`, `version` | Of that release, such as `v1.2.3` and `1.2.3` |
 | `pr-branch` | Branch of the release pull request, if this run opened or updated one |
 
+### `terraform-lint.yml`, `terraform-plan.yml` and `terraform-apply.yml`
+
+Plan a pull request, and apply exactly that plan when it is merged. [github-config](https://github.com/hali-coding/github-config) uses them, and its README describes the whole process. The workflows only run the repo's own mise tasks, so its `mise.toml` must define these:
+
+| Task | Used by | What it must do |
+|---|---|---|
+| `lint` | lint | Lint the code, without any secrets |
+| `init` | plan, apply | Connect to the state |
+| `plan` | plan | Save a plan |
+| `save-plan` | plan | Store the saved plan under the contents of the commit |
+| `report-plan` | plan | Show the plan on pull request `PR_NUMBER`. `JOB_STATUS` says whether it worked |
+| `fetch-plan` | apply | Get the plan stored for this commit. Write `apply=true` to `$GITHUB_OUTPUT` if it changes anything |
+| `apply` | apply | Apply the saved plan |
+| `report-apply` | apply | Show the result. The output of `apply` is in `terraform.apply.log`, if it ran |
+
+Call plan on `pull_request` and apply on `push` to `main`. Lint needs `contents: read`. The other two also need `pull-requests: write`, a `concurrency` group that never cancels, because a killed run can leave the state locked, and these secrets:
+
+| Secret | |
+|---|---|
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | For the S3 or R2 bucket with the state and the saved plans |
+| `GH_TOKEN` | GitHub token for the Terraform providers. Only the plan and apply steps get it |
+
+Pull requests from Dependabot are not planned, because they get no secrets.
+
 ## Changing a workflow
 
 Open a pull request with a [Conventional Commits](https://www.conventionalcommits.org) title. After merging, release-please opens a release pull request, and merging that one creates the release. Removing or renaming an input, secret or job breaks callers, so mark it as a breaking change (`feat!:`).

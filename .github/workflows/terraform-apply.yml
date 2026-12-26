@@ -1,0 +1,62 @@
+name: Terraform apply
+
+# Reusable: applies the plan that terraform-plan.yml saved for exactly the
+# merged code, and shows the result on the pull request. See README.md.
+on:
+  workflow_call:
+    secrets:
+      AWS_ACCESS_KEY_ID:
+        description: Key for the S3 bucket with the state and the saved plans
+        required: true
+      AWS_SECRET_ACCESS_KEY:
+        description: Secret for that key
+        required: true
+      GH_TOKEN:
+        description: GitHub token for the Terraform providers. Only the apply itself gets it
+        required: true
+
+permissions: {}
+
+jobs:
+  apply:
+    name: Terraform apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write # for the comment with the result
+    env:
+      # For the comment, and for a mise.toml that runs gh auth token.
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # fetch-plan checks what the push changed
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          env: false # do not export tokens from mise.toml to later steps
+      - run: mise run init
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      # The plan from the pull request. Fails if there is none for this code.
+      - run: mise run fetch-plan
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - run: mise run --yes apply 2>&1 | tee terraform.apply.log
+        if: steps.plan.outputs.apply == 'true'
+        shell: bash # with pipefail, so that a failed apply fails the step
+        env:
+          TF_CLI_ARGS_apply: -no-color # for the report
+          # The workflow's own token only covers the calling repo.
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - run: mise run report-apply
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
