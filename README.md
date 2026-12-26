@@ -46,6 +46,46 @@ Needs `contents: read`. The check is named `<your job> / Build and test`.
 | `task` | `ci` | The mise task to run. It also installs the packages |
 | `artifact-path` | none | Folder to upload as the artifact `dist`, kept for 7 days |
 
+### `release-please.yml`
+
+Runs [release-please](https://github.com/googleapis/release-please): it keeps a release pull request open, and creates the tag and the release when that is merged. The repo needs a `release-please-config.json` and a `.release-please-manifest.json`. Building and publishing stay in the calling repo:
+
+```yaml
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release # not cancelled: a run may already have created the tag
+
+jobs:
+  release-please:
+    name: Release
+    uses: hali-coding/github-workflows/.github/workflows/release-please.yml@<sha> # v1.2.0
+    permissions:
+      contents: write
+      pull-requests: write
+    secrets:
+      RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true'
+    # ...
+```
+
+Needs `contents: write` and `pull-requests: write`.
+
+| Secret | |
+|---|---|
+| `RELEASE_PLEASE_TOKEN` | Optional. A fine-grained token with write access to contents and pull requests. Without it, the checks on the release pull request fail to start until you re-run them by hand. The workflow fails once the token expires |
+
+| Output | |
+|---|---|
+| `released` | `true` if this run created a release, otherwise empty |
+| `tag`, `version` | Of that release, such as `v1.2.3` and `1.2.3` |
+| `pr-branch` | Branch of the release pull request, if this run opened or updated one |
+
 ## Changing a workflow
 
 Open a pull request with a [Conventional Commits](https://www.conventionalcommits.org) title. After merging, release-please opens a release pull request, and merging that one creates the release. Removing or renaming an input, secret or job breaks callers, so mark it as a breaking change (`feat!:`).

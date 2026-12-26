@@ -13,18 +13,10 @@ concurrency:
 
 jobs:
   release-please:
-    name: Release PR / tag
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    name: Release
+    uses: ./.github/workflows/release-please.yml
     permissions:
-      contents: write # create the tag and the release
-      pull-requests: write # open and update the release pull request
-      issues: write # create the labels for it
-    steps:
-      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
-        with:
-          # Checks do not run on a pull request opened with the workflow's own
-          # token. It is only the fallback, for when the secret is not set.
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+      contents: write
+      pull-requests: write
+    secrets:
+      RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
