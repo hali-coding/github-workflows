@@ -1,0 +1,48 @@
+name: release-please
+
+# Reusable: keeps a release pull request open, and tags and releases when it is
+# merged. Building and publishing belong in the calling repo. See README.md.
+on:
+  workflow_call:
+    secrets:
+      RELEASE_PLEASE_TOKEN:
+        description: Token that opens the release pull request, so that its checks start by themselves
+        required: false
+    outputs:
+      released:
+        description: "true if this run created a release"
+        value: ${{ jobs.release-please.outputs.released }}
+      tag:
+        description: Tag of the new release, such as v1.2.3
+        value: ${{ jobs.release-please.outputs.tag }}
+      version:
+        description: Version of the new release, such as 1.2.3
+        value: ${{ jobs.release-please.outputs.version }}
+      pr-branch:
+        description: Branch of the release pull request, if this run opened or updated one
+        value: ${{ jobs.release-please.outputs.pr-branch }}
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: Release PR / tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag and the release
+      pull-requests: write # open, update and label the release pull request
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+      pr-branch: ${{ steps.release.outputs.pr && fromJSON(steps.release.outputs.pr).headBranchName || '' }}
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        id: release
+        with:
+          # The checks on a pull request opened with the workflow's own token
+          # fail to start until someone re-runs them by hand.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
