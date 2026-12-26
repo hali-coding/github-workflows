@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/hali-coding/github-workflows/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+
+### Features
+
+* add reusable workflows for Terraform ([#7](https://github.com/hali-coding/github-workflows/issues/7)) ([0b68288](https://github.com/hali-coding/github-workflows/commit/0b682884adc1c043585117339f6f5d4396b4ec50))
+
 ## [1.2.0](https://github.com/hali-coding/github-workflows/compare/v1.1.0...v1.2.0) (2026-12-26)
 
 
