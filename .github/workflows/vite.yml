@@ -12,6 +12,10 @@ on:
         description: Folder to upload as an artifact afterwards, such as dist. Empty uploads nothing
         type: string
         default: ""
+      ref:
+        description: Commit to build, such as for a rollback. Must be on the default branch. Empty builds the commit that started the run
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -25,6 +29,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.ref != '' && '0' || '1' }}
+      # Commits from forks can be fetched from the repo too, so check where it is.
+      - name: Select the commit
+        if: inputs.ref != ''
+        env:
+          REF: ${{ inputs.ref }}
+          BRANCH: origin/${{ github.event.repository.default_branch }}
+        run: |
+          commit=$(git rev-parse --verify --end-of-options "$REF^{commit}")
+          if ! git merge-base --is-ancestor "$commit" "$BRANCH"; then
+            echo "::error::$REF is not on the default branch"
+            exit 1
+          fi
+          git checkout --detach "$commit"
       # Node, and pnpm if the repo uses it, at the versions in its mise.toml.
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
