@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/hali-coding/github-workflows/compare/v1.3.0...v1.4.0) (2026-12-27)
+
+
+### Features
+
+* add a reusable workflow for static deploys ([#9](https://github.com/hali-coding/github-workflows/issues/9)) ([b58f469](https://github.com/hali-coding/github-workflows/commit/b58f469720a72e820ee2c67861b8d68d2ffc6227))
+
 ## [1.3.0](https://github.com/hali-coding/github-workflows/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 
