@@ -45,6 +45,56 @@ Needs `contents: read`. The check is named `<your job> / Build and test`.
 |---|---|---|
 | `task` | `ci` | The mise task to run. It also installs the packages |
 | `artifact-path` | none | Folder to upload as the artifact `dist`, kept for 7 days |
+| `ref` | none | Commit to build instead of the one that started the run, such as for a rollback. It must be on the default branch |
+
+### `static-deploy.yml`
+
+Uploads a built static site to a server with rsync over SSH. It never builds anything, so npm packages do not run next to the key:
+
+```yaml
+jobs:
+  build:
+    name: Build
+    uses: hali-coding/github-workflows/.github/workflows/vite.yml@<sha> # v1.4.0
+    with:
+      artifact-path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    uses: hali-coding/github-workflows/.github/workflows/static-deploy.yml@<sha> # v1.4.0
+    with:
+      environment: test
+    secrets:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      SERVER_KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+```
+
+Needs `contents: read`, for the build. Limit the environment to `main`, and give the caller a `concurrency` group per environment that does not cancel.
+
+| Input | Default | |
+|---|---|---|
+| `environment` | required | GitHub environment with the settings below |
+| `artifact` | `dist` | Artifact with the site, from an earlier job in the same run |
+
+Set these in the **environment**, not in the repo. The run fails early if one is empty.
+
+| Setting | Kind | |
+|---|---|---|
+| `SERVER_HOST`, `SERVER_USER` | Secret | Where to log in. Secrets, because the logs of a public repo are public |
+| `SERVER_KEY` | Secret | Private key, one per environment |
+| `SERVER_KNOWN_HOSTS` | Secret | The server's host key, as a `known_hosts` line for `SERVER_HOST` |
+| `SITE_HOST` | Variable | Public host name of the site |
+
+On the server, limit the key to the site's folder with a line like this in `authorized_keys`. The workflow uploads to `/`, which `rrsync` maps to that folder:
+
+```
+restrict,command="rrsync -wo /path/to/site" ssh-ed25519 AAAA...
+```
+
+Everything else in that folder is deleted. After the upload, the public page is compared with the build. A difference is only a warning, because a proxy such as Cloudflare may refuse GitHub's machines or change the page.
 
 ### `release-please.yml`
 
