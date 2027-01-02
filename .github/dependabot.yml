@@ -6,6 +6,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message: # makes the titles pass the "Required / PR title" check
+      prefix: ci
+      include: scope
     groups:
       actions:
         patterns: ["*"]

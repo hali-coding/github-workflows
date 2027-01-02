@@ -1,0 +1,28 @@
+name: PR title
+
+# Reusable: checks that the title of a pull request is a conventional commit. A
+# squash merge turns the title into the commit message. See README.md.
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  pr-title:
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the title
+        env:
+          # Through the environment, because anyone can write a title.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='build|chore|ci|deps|docs|feat|fix|perf|refactor|revert|style|test'
+          pattern="^($types)(\([^()]+\))?!?: [^ ]"
+          if [[ $TITLE =~ $pattern ]]; then
+            echo "The title is a conventional commit."
+          else
+            echo "::error::The pull request title must be a conventional commit, such as 'fix: keep the cursor in place' or 'feat(web)!: drop the old editor'. Types: ${types//|/, }. Editing the title runs this check again."
+            exit 1
+          fi

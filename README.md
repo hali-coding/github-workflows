@@ -26,6 +26,31 @@ Needs `contents: read`.
 |---|---|---|
 | `shellcheck-opts` | none | Extra ShellCheck options, such as `--severity=warning --exclude=SC2087` |
 
+### `pr-title.yml`
+
+Checks that the title of a pull request is a [Conventional Commit](https://www.conventionalcommits.org), because a squash merge turns it into the commit message. Every repo calls it from `.github/workflows/required.yml`:
+
+```yaml
+name: Required
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited] # edited: the title can change
+
+permissions: {}
+
+concurrency:
+  group: required-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  required:
+    name: Required
+    uses: hali-coding/github-workflows/.github/workflows/pr-title.yml@<sha> # v1.5.0
+```
+
+Needs no permissions. Keep the job name, because [github-config](https://github.com/hali-coding/github-config) requires the check `Required / PR title` in every repo. The types are `build`, `chore`, `ci`, `deps`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style` and `test`.
+
 ### `vite.yml`
 
 Checks and builds a Vite project. It installs the tools in the repo's `mise.toml`, caches the npm or pnpm downloads, and runs one mise task, so the same command works on your own machine. A minimal `mise.toml`:
