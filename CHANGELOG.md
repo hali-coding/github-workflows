@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/hali-coding/github-workflows/compare/v1.4.0...v1.5.0) (2027-01-02)
+
+
+### Features
+
+* add a reusable workflow that checks pull request titles ([#12](https://github.com/hali-coding/github-workflows/issues/12)) ([5c1d93d](https://github.com/hali-coding/github-workflows/commit/5c1d93d14f0c2b1baa71ab649d2f080557c12036))
+
 ## [1.4.0](https://github.com/hali-coding/github-workflows/compare/v1.3.0...v1.4.0) (2026-12-27)
 
 
